@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Guess the Number</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(-45deg, #667eea, #764ba2, #ff7eb3, #ff758c);
+  background-size: 400% 400%;
+  animation: gradient 8s ease infinite;
+}
+
+@keyframes gradient {
+  0% {background-position: 0%;}
+  50% {background-position: 100%;}
+  100% {background-position: 0%;}
+}
+
+.container {
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(15px);
+  padding: 30px;
+  border-radius: 20px;
+  text-align: center;
+  color: white;
+  width: 380px;
+  box-shadow: 0 0 25px rgba(255,255,255,0.2);
+}
+
+h1 {
+  margin-bottom: 10px;
+  text-shadow: 0 0 10px rgba(255,255,255,0.5);
+}
+
+input {
+  padding: 10px;
+  width: 80%;
+  border: none;
+  border-radius: 10px;
+  outline: none;
+  margin-top: 15px;
+  font-size: 16px;
+  text-align: center;
+}
+
+button {
+  margin-top: 12px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(45deg, #ff7eb3, #ff4e91);
+  color: white;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 15px #ff4e91;
+}
+
+.message {
+  margin-top: 15px;
+  font-size: 18px;
+  min-height: 24px;
+}
+
+.range {
+  margin-top: 10px;
+  font-size: 14px;
+  opacity: 0.8;
+}
+
+.progress-bar {
+  height: 8px;
+  width: 100%;
+  background: rgba(255,255,255,0.2);
+  border-radius: 10px;
+  margin-top: 15px;
+  overflow: hidden;
+}
+
+.progress {
+  height: 100%;
+  width: 0%;
+  background: #00ffcc;
+  transition: width 0.4s ease;
+}
+
+.shake {
+  animation: shake 0.3s;
+}
+
+@keyframes shake {
+  0% {transform: translateX(0);}
+  25% {transform: translateX(-5px);}
+  50% {transform: translateX(5px);}
+  75% {transform: translateX(-5px);}
+  100% {transform: translateX(0);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="box">
+  <h2>🎯 Guess The Number</h2>
+  <br>
+  <br>
+  <p>Pick between <b> 1 - 100</b></p>
+
+  <input type="number" id="guess" placeholder="Enter guess">
+
+  <br>
+  <button onclick="check()">Guess</button>
+  <button onclick="reset()">Reset</button>
+
+  <div class="message" id="msg"></div>
+  <div class="range" id="range">Range: 1 - 100</div>
+
+  <div class="progress-bar">
+    <div class="progress" id="progress"></div>
+  </div>
+</div>
+
+<!-- Sound -->
+<audio id="winSound" src="https://www.fesliyanstudios.com/play-mp3/4386"></audio>
+
+<script>
+let num = Math.floor(Math.random()*100)+1;
+let min = 1, max = 100;
+
+function check() {
+  let guess = Number(document.getElementById("guess").value);
+  let msg = document.getElementById("msg");
+  let box = document.getElementById("box");
+
+  if(!guess || guess<1 || guess>100){
+    msg.innerText = "⚠️ Enter valid number!";
+    box.classList.add("shake");
+    setTimeout(()=>box.classList.remove("shake"),300);
+    return;
+  }
+
+  if(guess === num){
+    msg.innerHTML = "🎉 Correct! You Win!";
+    document.getElementById("winSound").play();
+    confetti();
+    return;
+  }
+
+  if(guess > num){
+    msg.innerText = "📉 Too High!";
+    max = guess - 1;
+  } else {
+    msg.innerText = "📈 Too Low!";
+    min = guess + 1;
+  }
+
+  document.getElementById("range").innerText = `Range: ${min} - ${max}`;
+
+  // progress bar (closeness)
+  let diff = Math.abs(num - guess);
+  let percent = 100 - diff;
+  document.getElementById("progress").style.width = percent + "%";
+}
+
+function reset(){
+  num = Math.floor(Math.random()*100)+1;
+  min=1; max=100;
+  document.getElementById("msg").innerText="";
+  document.getElementById("range").innerText="Range: 1 - 100";
+  document.getElementById("progress").style.width="0%";
+  document.getElementById("guess").value="";
+}
+
+// 🎉 simple confetti
+function confetti(){
+  for(let i=0;i<50;i++){
+    let div = document.createElement("div");
+    div.style.position="fixed";
+    div.style.width="8px";
+    div.style.height="8px";
+    div.style.background="hsl("+Math.random()*360+"deg,100%,50%)";
+    div.style.top="0";
+    div.style.left=Math.random()*100+"vw";
+    div.style.opacity=0.7;
+    div.style.borderRadius="50%";
+    document.body.appendChild(div);
+
+    let fall = div.animate([
+      {transform:"translateY(0)"},
+      {transform:"translateY(100vh)"}
+    ],{
+      duration: 2000 + Math.random()*2000
+    });
+
+    fall.onfinish=()=>div.remove();
+  }
+}
+</script>
+
+</body>
+</html>
